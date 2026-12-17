@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="聚餐优惠分摊计算器：支持折扣券、满减券、立减券、满折券、阶梯满减，自动计算整单实付，并给出按原价比例、优惠均摊、实付均摊、权重分摊、固定减免、混合分摊等多种分摊方案。">
+<title>聚餐优惠分摊计算器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23173f35'/%3E%3Cpath d='M20 13h24a4 4 0 0 1 4 4v34l-5.33-3.47L37.33 51 32 47.53 26.67 51l-5.34-3.47L16 51V17a4 4 0 0 1 4-4Z' fill='%23fff8ec'/%3E%3Cpath d='M23 24h18M23 31h18M23 38h10' stroke='%23dd5f37' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M14 9.5h20a3 3 0 0 1 3 3V39l-4.33-2.8L28.33 39 24 36.2 19.67 39l-4.34-2.8L11 39V12.5a3 3 0 0 1 3-3Z" fill="#fff8ec" stroke="#0f2f27" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M18.5 17.5h11M18.5 23h11M18.5 28.5h6.5" stroke="#dd5f37" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <p class="eyebrow">Dining Bill Splitter</p>
+        <h1>聚餐优惠分摊计算器</h1>
+        <p class="sub"><span id="couponCount">5</span> 种优惠券 × <span id="schemeCount">6</span> 种分摊方案：选券、填金额，自动算整单实付并对比不同分法。</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="exampleBtn" class="ghost-btn accent-ghost" title="载入一个示例看看效果">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/>
+        </svg>
+        看示例
+      </button>
+      <button type="button" id="ioBtn" class="ghost-btn" title="用文本导入或导出当前配置，换设备也能接着算">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 7h11M15 3l4 4-4 4"/><path d="M16 17H5M9 21l-4-4 4-4"/>
+        </svg>
+        导入 / 导出
+      </button>
+      <button type="button" id="clearBtn" class="ghost-btn" title="清空当前内容，回到空白状态">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+        清空
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel inputs" aria-label="输入区域">
+      <section class="input-section" aria-labelledby="couponHeading">
+        <div class="section-head">
+          <span class="step" aria-hidden="true">01</span>
+          <h2 id="couponHeading">优惠券</h2>
+        </div>
+        <div id="couponTabs" class="segmented" role="group" aria-label="优惠券类型"></div>
+        <div id="couponFields"></div>
+      </section>
+
+      <section class="input-section" aria-labelledby="peopleHeading">
+        <div class="section-head">
+          <span class="step" aria-hidden="true">02</span>
+          <h2 id="peopleHeading">每个人的点单金额</h2>
+          <span id="peopleCount" class="count-pill">参与 0 人</span>
+        </div>
+        <div class="people-head" aria-hidden="true">
+          <span>称呼</span><span>金额（元）</span><span></span>
+        </div>
+        <div id="peopleList" class="people-list"></div>
+        <div class="people-actions">
+          <button type="button" id="addPersonBtn" class="add-btn">＋ 添加一位朋友</button>
+          <button type="button" id="pasteBtn" class="text-btn" aria-expanded="false" aria-controls="pasteArea">批量录入</button>
+        </div>
+        <div id="pasteArea" class="paste-area" hidden>
+          <label for="pasteInput">每行一位，格式「称呼 金额」，例如：<br>小王 20　/　小李 40　/　也可以只填金额</label>
+          <textarea id="pasteInput" rows="4" placeholder="小王 20&#10;小李 40&#10;小张 68" spellcheck="false"></textarea>
+          <div class="paste-actions">
+            <button type="button" id="pasteApply" class="primary-mini">填入名单</button>
+            <button type="button" id="pasteCancel" class="text-btn">取消</button>
+          </div>
+          <p id="pasteError" class="paste-error" role="alert" hidden>没有识别到有效的「称呼 金额」，请检查格式后重试。</p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="results" id="results" aria-label="分摊结果">
+      <div id="resultContent" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>计算只在本机浏览器完成，不会上传任何数据。</span>
+    <span>金额按分四舍五入，零头自动调配，各人实付合计与整单实付一致。</span>
+  </footer>
+</div>
+
+<div id="ioModal" class="modal" hidden>
+  <div class="modal-backdrop" data-action="close-io"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ioTitle">
+    <div class="modal-head">
+      <div>
+        <p class="modal-kicker">跨设备分享</p>
+        <h2 id="ioTitle">导入 / 导出配置</h2>
+      </div>
+      <button type="button" class="modal-close" data-action="close-io" aria-label="关闭导入导出窗口">×</button>
+    </div>
+    <p class="modal-desc">把导出文本发给朋友，对方打开同一个页面后粘贴导入，就能看到同一份优惠券、名单、当前方案和自定义参数，换台设备也能接着算、接着对比。</p>
+    <div class="io-tabs" role="tablist" aria-label="导入或导出">
+      <button type="button" class="io-tab active" data-io-tab="export" role="tab" aria-selected="true">导出当前配置</button>
+      <button type="button" class="io-tab" data-io-tab="import" role="tab" aria-selected="false">导入配置</button>
+    </div>
+    <div id="ioExportPanel" class="io-panel">
+      <textarea id="ioExportText" class="io-text" rows="12" readonly spellcheck="false" aria-label="当前配置的导出文本"></textarea>
+      <div class="io-actions">
+        <button type="button" id="ioCopyBtn" class="primary-mini">复制配置文本</button>
+        <span id="ioCopyHint" class="io-hint" role="status"></span>
+      </div>
+    </div>
+    <div id="ioImportPanel" class="io-panel" hidden>
+      <textarea id="ioImportText" class="io-text" rows="12" placeholder="把对方发来的配置文本粘贴到这里…" spellcheck="false" aria-label="要导入的配置文本"></textarea>
+      <p id="ioImportError" class="paste-error" role="alert" hidden></p>
+      <div class="io-actions">
+        <button type="button" id="ioImportBtn" class="primary-mini">导入并应用</button>
+        <span class="io-hint">导入会替换当前填写的内容。</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<noscript>
+  <p style="max-width:1180px;margin:0 auto 24px;padding:14px 18px;border-radius:12px;background:#fff;color:#1f2c27;font-family:sans-serif;">这个计算器需要启用 JavaScript 才能运行，请在浏览器设置里允许 JavaScript 后刷新页面。</p>
+</noscript>
+
+<script src="app.js"></script>
+<script src="config.js"></script>
+<script>
+  window.billSplitterApp = window.BillSplitter.boot(window.BILL_SPLITTER_CONFIG);
+</script>
+</body>
+</html>
